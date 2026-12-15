@@ -6,7 +6,7 @@ import requests
 import base64
 import io
 from dotenv import load_dotenv
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 from docx import Document
 from openai import OpenAI
 
