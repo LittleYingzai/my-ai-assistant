@@ -277,38 +277,29 @@ if prompt := st.chat_input("问我任何问题..."):
         agent = create_agent(model=llm, tools=tools)
 
         try:
-            # 🌟 终极武器：astream_events
-            async def run_stream():
-                full_text = ""
-                # version="v2" 是最新的事件流标准
-                async for event in agent.astream_events({"messages": agent_messages}, version="v2"):
-                    kind = event["event"]
-                    # 我们只抓取大模型吐出来的新字
-                    if kind == "on_chat_model_stream":
-                        content = event["data"]["chunk"].content
-                        if content:
-                            full_text += content
-                            placeholder.markdown(full_text + "▌")
-                    if kind == "on_tool_start":
-                        tool_name = event["name"]
-                        st.toast(f"🔧 正在调用工具：{tool_name}...")
-                return full_text
-
-            # 运行异步函数
-            import asyncio
-            final_answer = asyncio.run(run_stream())
+            full_text = ""
+            # 直接使用同步的 stream 方法
+            for chunk in agent.stream({"messages": agent_messages}):
+                # 新版结构：{'model': {'messages': [AIMessage(...)]}}
+                if "model" in chunk and "messages" in chunk["model"]:
+                    for message in chunk["model"]["messages"]:
+                        if hasattr(message, "content") and message.content:
+                            if not getattr(message, "tool_calls", None):
+                                content = message.content
+                                # 防止重复拼接
+                                if content not in full_text:
+                                    full_text += content
+                                    placeholder.markdown(full_text + "▌")
             
-            # 流式结束，去掉光标
-            placeholder.markdown(final_answer)
-            # st.session_state.messages.append({"role": "assistant", "content": final_answer})
-            current_messages.append({"role": "assistant", "content": final_answer})
-
-            # 如果对话没有标题，把第一句话当作标题
-            if st.session_state.current_session.startswith("新对话") and len(current_messages) == 2:  # 问了第一句话后，长度为2，自动命名
-                new_name = prompt[:15] + "..." if len(prompt) > 15 else prompt # 限制长度15
+            placeholder.markdown(full_text)
+            current_messages.append({"role": "assistant", "content": full_text})
+            
+            # 自动重命名（和你原来的逻辑保持一致）
+            if st.session_state.current_session.startswith("新对话") and len(current_messages) == 2:
+                new_name = prompt[:15] + "..." if len(prompt) > 15 else prompt
                 st.session_state.chat_sessions[new_name] = st.session_state.chat_sessions.pop(st.session_state.current_session)
-                st.session_state.current_session  = new_name
+                st.session_state.current_session = new_name
                 st.rerun()
-            
+                
         except Exception as e:
             st.error(f"出错了：{e}")
