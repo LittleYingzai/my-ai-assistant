@@ -21,8 +21,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 load_dotenv()
 
-st.set_page_config(page_title="全能 AI 助手", page_icon="🤖")
-st.title("🤖 终极全能助手 (视觉 + RAG + Agent)")
+st.set_page_config(page_title="全能 AI 助手", page_icon="🍑")
+st.title("🍑 peach全能助手 (视觉 + RAG + Agent)")
 
 # ===== 1. 缓存与初始化 =====
 @st.cache_resource
