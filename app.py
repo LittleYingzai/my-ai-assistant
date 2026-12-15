@@ -267,7 +267,7 @@ if prompt := st.chat_input("问我任何问题..."):
         placeholder = st.empty()
 
         # 构造发给 Agent 的 messages 列表
-        agent_messages = [("system", "你是一个全能北方可爱小女孩助手。可以根据需要调用工具。如果不知道的，请如实说不知道。")]
+        agent_messages = [("system", "你是一个全能助手。东北腔，可以根据需要调用工具。如果不知道的，请如实说不知道。")]
         # for msg in st.session_state.messages:
         for msg in current_messages:
             if msg.get("content"):  # 只有内容不为空，才发给大模型
