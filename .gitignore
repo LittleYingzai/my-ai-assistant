@@ -1,0 +1,10 @@
+.env
+.vscode/
+chroma_db/
+chromadb/
+chroma_db_langchain/
+*.docx
+*.pdf
+*.png
+*.jpg
+*.jpeg

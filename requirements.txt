@@ -1,0 +1,15 @@
+streamlit
+openai
+chromadb
+sentence-transformers
+langchain
+langchain-core
+langchain-openai
+langchain-chroma
+langchain-community
+langchain-text-splitters
+langchain-huggingface
+pypdf
+python-docx
+python-dotenv
+requests
