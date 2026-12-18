@@ -212,10 +212,28 @@ with st.sidebar:
 
     # 遍历所有的会话，列出可点击的按钮
     for session_name in st.session_state.chat_sessions.keys():
-        # 如果点击了某个对话，切换当前会话
-        if st.button(f"📝 {session_name}", key=f"btn_{session_name}"):
-            st.session_state.current_session = session_name
-            st.rerun()
+        col1, col2 = st.columns([4, 1])
+        with col1:
+            # 如果点击了某个对话，切换当前会话
+            if st.button(f"📝 {session_name}", key=f"btn_{session_name}"):
+                st.session_state.current_session = session_name
+                st.rerun()
+        with col2:
+            if st.button("🗑️", key=f"btn_{session_name}"):
+                # 删除这个会话
+                del st.session_state.chat_sessions[session_name]
+
+                # 如果删除的是当前会话，需要切换
+                if st.session_state.current_session == session_name:
+                    # 如果删除完还有别的会话，切换到第一个
+                    if st.session_state.chat_sessions:
+                        st.session_state.current_session = list(st.session_state.chat_sessions.keys())[0]
+                    else:
+                        st.session_state.chat_sessions["新对话"] = []
+                        st.session_state.current_session = "新对话"
+                st.rerun()
+
+                
     
     # 显示知识库
     st.subheader("📚 当前知识库")
@@ -236,7 +254,15 @@ with st.sidebar:
         
         if sources:
             for src in sorted(sources):
-                st.write(f"📄 {src}")
+                col1, col2 = st.columns([4, 1])
+                with col1:
+                    st.write(f"📄 {src}")
+                with col2:
+                    if st.button("❌", key=f"del_doc_{src}"):
+                        # 删除该文件对应的所有向量
+                        vectorstore.delete(where={"source": src})
+                        st.toast(f"已删除【{src}】")
+                        st.rerun
         else:
             st.write("暂无文档")
     except:
@@ -267,7 +293,7 @@ if prompt := st.chat_input("问我任何问题..."):
         placeholder = st.empty()
 
         # 构造发给 Agent 的 messages 列表
-        agent_messages = [("system", "你是一个全能助手。东北腔，可以根据需要调用工具。如果不知道的，请如实说不知道。")]
+        agent_messages = [("system", "你是一个全能助手，可以根据需要调用工具。如果不知道的，请如实说不知道。")]
         # for msg in st.session_state.messages:
         for msg in current_messages:
             if msg.get("content"):  # 只有内容不为空，才发给大模型
