@@ -8,3 +8,4 @@ chroma_db_langchain/
 *.png
 *.jpg
 *.jpeg
+.devcontainer
