@@ -219,7 +219,7 @@ with st.sidebar:
                 st.session_state.current_session = session_name
                 st.rerun()
         with col2:
-            if st.button("🗑️", key=f"btn_{session_name}"):
+            if st.button("🗑️", key=f"del_session_{session_name}"):
                 # 删除这个会话
                 del st.session_state.chat_sessions[session_name]
 
