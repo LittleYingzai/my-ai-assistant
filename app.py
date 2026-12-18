@@ -211,7 +211,7 @@ with st.sidebar:
         st.rerun()
 
     # 遍历所有的会话，列出可点击的按钮
-    for session_name in st.session_state.chat_sessions.keys():
+    for session_name in list(st.session_state.chat_sessions.keys()):
         col1, col2 = st.columns([4, 1])
         with col1:
             # 如果点击了某个对话，切换当前会话
@@ -232,7 +232,15 @@ with st.sidebar:
                         st.session_state.chat_sessions["新对话"] = []
                         st.session_state.current_session = "新对话"
                 st.rerun()
+            # def delete_session(session_name):
+            #     if session_name in st.session_state.chat_sessions:
+            #         del st.session_state.chat_sessions[session_name]
+            #     if st.session_state.current_session == session_name:
+            #         st.session_state.current_session = list(st.session_state.chat_sessions.keys())[0] if st.session_state.chat_sessions else "新对话"
+            #         if not st.session_state.chat_sessions:
+            #             st.session_state.chat_sessions["新对话"] = []
 
+            # st.button("🗑️", key=f"del_{session_name}", on_click=delete_session, args=(session_name,))
                 
     
     # 显示知识库
@@ -262,7 +270,7 @@ with st.sidebar:
                         # 删除该文件对应的所有向量
                         vectorstore.delete(where={"source": src})
                         st.toast(f"已删除【{src}】")
-                        st.rerun
+                        st.rerun()
         else:
             st.write("暂无文档")
     except:
