@@ -219,28 +219,28 @@ with st.sidebar:
                 st.session_state.current_session = session_name
                 st.rerun()
         with col2:
-            if st.button("🗑️", key=f"del_session_{session_name}"):
-                # 删除这个会话
-                del st.session_state.chat_sessions[session_name]
+            # if st.button("🗑️", key=f"del_session_{session_name}"):
+            #     # 删除这个会话
+            #     del st.session_state.chat_sessions[session_name]
 
-                # 如果删除的是当前会话，需要切换
-                if st.session_state.current_session == session_name:
-                    # 如果删除完还有别的会话，切换到第一个
-                    if st.session_state.chat_sessions:
-                        st.session_state.current_session = list(st.session_state.chat_sessions.keys())[0]
-                    else:
-                        st.session_state.chat_sessions["新对话"] = []
-                        st.session_state.current_session = "新对话"
-                st.rerun()
-            # def delete_session(session_name):
-            #     if session_name in st.session_state.chat_sessions:
-            #         del st.session_state.chat_sessions[session_name]
+            #     # 如果删除的是当前会话，需要切换
             #     if st.session_state.current_session == session_name:
-            #         st.session_state.current_session = list(st.session_state.chat_sessions.keys())[0] if st.session_state.chat_sessions else "新对话"
-            #         if not st.session_state.chat_sessions:
+            #         # 如果删除完还有别的会话，切换到第一个
+            #         if st.session_state.chat_sessions:
+            #             st.session_state.current_session = list(st.session_state.chat_sessions.keys())[0]
+            #         else:
             #             st.session_state.chat_sessions["新对话"] = []
+            #             st.session_state.current_session = "新对话"
+            #     st.rerun()
+            def delete_session(session_name):
+                if session_name in st.session_state.chat_sessions:
+                    del st.session_state.chat_sessions[session_name]
+                if st.session_state.current_session == session_name:
+                    st.session_state.current_session = list(st.session_state.chat_sessions.keys())[0] if st.session_state.chat_sessions else "新对话"
+                    if not st.session_state.chat_sessions:
+                        st.session_state.chat_sessions["新对话"] = []
 
-            # st.button("🗑️", key=f"del_{session_name}", on_click=delete_session, args=(session_name,))
+            st.button("🗑️", key=f"del_{session_name}", on_click=delete_session, args=(session_name,))
                 
     
     # 显示知识库
@@ -266,11 +266,16 @@ with st.sidebar:
                 with col1:
                     st.write(f"📄 {src}")
                 with col2:
-                    if st.button("❌", key=f"del_doc_{src}"):
-                        # 删除该文件对应的所有向量
+                    # if st.button("❌", key=f"del_doc_{src}"):
+                    #     # 删除该文件对应的所有向量
+                    #     vectorstore.delete(where={"source": src})
+                    #     st.toast(f"已删除【{src}】")
+                    #     st.rerun()
+                    def delete_doc(src):
                         vectorstore.delete(where={"source": src})
                         st.toast(f"已删除【{src}】")
-                        st.rerun()
+
+                    st.button("❌", key=f"del_doc_{src}", on_click=delete_doc, args=(src,))
         else:
             st.write("暂无文档")
     except:
